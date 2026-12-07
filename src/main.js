@@ -6,7 +6,7 @@ import EventBusPlugin from "./utils/event-bus.js";
 import "./styles/normalize.css";
 import "./styles/index.less";
 import App from "./App.vue";
-
+import "element-plus/dist/index.css";
 const app = createApp(App);
 
 // Register all element-plus icon components globally

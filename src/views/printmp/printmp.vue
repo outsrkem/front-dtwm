@@ -122,7 +122,7 @@
 </template>
 <script>
 import dayjs from "dayjs";
-import { msgcon } from "../../utils/message.js";
+import { msg } from "../../utils/message.ts";
 import SvgQrcode from "../../components//SvgQrcode/SvgQrcode.vue";
 import { formatTime } from "../../utils/date.js";
 import { withDelay } from "../../utils/common.js";
@@ -253,7 +253,7 @@ export default {
         handlePrint() {
             if (this.isTimestampOver(this.resTime, 1)) {
                 // 如果数据时1分钟前加载的，就拒绝打印
-                this.$message.warning(msgcon("当前数据已超时，请刷新后再打印"));
+                msg.warning("当前数据已超时，请刷新后再打印");
                 return;
             }
             setTimeout(() => {

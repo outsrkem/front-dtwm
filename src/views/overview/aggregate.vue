@@ -123,7 +123,7 @@ import { OrderAggregate, GetWarehouses, SelectStockOrder } from "../../api/index
 import pagination from "../../components/pagination/pagination.vue";
 import { getStatusConfig } from "../../utils/status.js";
 import { formatTime } from "../../utils/date.js";
-import { msgcon } from "../../utils/message.js";
+import { msg } from "../../utils/message.ts";
 
 export default {
     name: "OrderAggregate",
@@ -200,7 +200,7 @@ export default {
             const validIds = this.query.order.ids.filter((id) => id !== null && id !== undefined && id !== "");
 
             if (validIds.length === 0) {
-                this.$message.warning(msgcon("请选择有效的单据"));
+                msg.warning("请选择有效的单据");
                 return;
             }
 
@@ -218,7 +218,7 @@ export default {
         },
         onSelectOrder() {
             if (!this.query.warehouses.id) {
-                this.$message.warning(msgcon("请先选择仓库"));
+                msg.warning("请先选择仓库");
                 return;
             }
             this.selectedOrders = [];
@@ -242,7 +242,7 @@ export default {
 
         confirmSelection() {
             if (this.selectedOrders.length === 0) {
-                this.$message.warning(msgcon("请选择至少一个单据"));
+                msg.warning("请选择至少一个单据");
                 return;
             }
 
@@ -252,14 +252,14 @@ export default {
                     const id = this.getOrderId(item);
                     if (id === null || id === undefined) {
                         console.error("无法获取单据ID，单据数据:", item);
-                        this.$message.warning(msgcon("发现无效单据，请重新选择"));
+                        msg.warning("发现无效单据，请重新选择");
                     }
                     return id;
                 })
                 .filter((id) => id !== null && id !== undefined);
 
             this.dialogSelectOrder = false;
-            this.$message.success(msgcon(`已选择 ${this.query.order.ids.length} 个有效单据`));
+            msg.success(`已选择 ${this.query.order.ids.length} 个有效单据`);
         },
 
         // 安全获取单据ID的方法
@@ -286,7 +286,7 @@ export default {
                 })
                 .catch((err) => {
                     console.error("聚合查询失败:", err);
-                    this.$message.error(msgcon("聚合查询失败，请稍后重试"));
+                    msg.error("聚合查询失败，请稍后重试");
                 })
                 .finally(() => {
                     this.loadingResult = false;
@@ -314,15 +314,15 @@ export default {
                         const firstOrder = this.orders[0];
                         if (!firstOrder.id && !firstOrder.orderId && !firstOrder.order_id) {
                             console.error("单据数据中不包含ID字段，第一个单据数据:", firstOrder);
-                            this.$message.warning(msgcon("单据数据格式异常，无法获取ID"));
+                            msg.warning("单据数据格式异常，无法获取ID");
                         }
                     } else if (this.orders.length === 0) {
-                        this.$message.info(msgcon("当前仓库没有可选择的单据"));
+                        msg.info("当前仓库没有可选择的单据");
                     }
                 })
                 .catch((err) => {
                     console.error("获取单据列表失败:", err);
-                    this.$message.error(msgcon("获取单据列表失败，请稍后重试"));
+                    msg.error("获取单据列表失败，请稍后重试");
                     this.orders = [];
                     this.pageTotal = 0;
                 })
@@ -345,7 +345,7 @@ export default {
                 })
                 .catch((err) => {
                     console.error("获取仓库信息失败:", err);
-                    this.$message.error(msgcon("获取仓库列表失败，请稍后重试"));
+                    msg.error("获取仓库列表失败，请稍后重试");
                 })
                 .finally(() => {
                     this.loadingWarehouses = false;

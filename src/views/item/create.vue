@@ -105,7 +105,7 @@
 
 <script>
 import { withDelay } from "../../utils/common.js";
-import { msgcon } from "../../utils/message.js";
+import { msg } from "../../utils/message.ts";
 import { AddItems } from "../../api/index.js";
 
 export default {
@@ -201,7 +201,7 @@ export default {
 
                 withDelay(() => AddItems(data))
                     .then(() => {
-                        this.$message.success(msgcon("创建成功"));
+                        msg.success("创建成功");
                         this.$globalBus.emit("onRefresh");
 
                         if (this.continuous) {
@@ -212,7 +212,7 @@ export default {
                     })
                     .catch((err) => {
                         let msg = err.data?.metadata?.message || "未知错误";
-                        this.$message.error(msgcon(`创建失败：${msg}`));
+                        msg.error(`创建失败：${msg}`);
                     })
                     .finally(() => {
                         this.loading = false;

@@ -68,8 +68,9 @@
 
 <script>
 import { withDelay } from "../../utils/common.js";
-import { msgcon } from "../../utils/message.js";
 import { ListUser, ListPermission, AddPermission, DeletePermission } from "../../api/index.js";
+import { msg } from "../../utils/message.ts";
+
 export default {
     name: "PurviewIndex",
     components: {},
@@ -111,7 +112,7 @@ export default {
         // 加载权限列表
         loadListPermission() {
             if (this.warehouse_id === "") {
-                this.$message.error(msgcon("没有获取到仓库ID，加载权限失败"));
+                msg.error("没有获取到仓库ID，加载权限失败");
                 return;
             }
             this.loading = true;
@@ -205,7 +206,7 @@ export default {
 
             withDelay(() => AddPermission(paths, data))
                 .then(() => {
-                    this.$message.success(msgcon("添加成功"));
+                    msg.success("添加成功");
                 })
                 .catch((err) => {
                     console.error(`添加${role}权限异常`, err);
@@ -223,7 +224,7 @@ export default {
 
             DeletePermission(paths, data)
                 .then(() => {
-                    this.$message.success(msgcon("移除成功"));
+                    msg.success("移除成功");
                 })
                 .catch((err) => {
                     console.error(`删除${role}权限异常`, err);

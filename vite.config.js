@@ -50,9 +50,12 @@ export default defineConfig(({ mode }) => {
         },
         build: {
             minify: "terser",
+            // Some chunks are larger than 500 kB after minification
+            chunkSizeWarningLimit: 600,
             terserOptions: {
                 compress: {
-                    drop_console: true,
+                    drop_console: false,
+                    pure_funcs: ["console.log", "console.info", "console.warn", "console.debug"],
                     drop_debugger: true,
                     collapse_vars: true,
                 },

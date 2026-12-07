@@ -51,7 +51,7 @@
 
 <script>
 import { formatTime } from "../../utils/date.js";
-import { msgcon } from "../../utils/message.js";
+import { msg } from "../../utils/message.ts";
 import { CreateReversal } from "../../api/index.js";
 export default {
     name: "CreateReversal",
@@ -90,7 +90,7 @@ export default {
         },
         submitSuccess() {
             this.data = { submit_note: "", quantity: "" }; // 创建成功置空表单
-            this.$message.success(msgcon("提交成功"));
+            msg.success("提交成功");
             this.dialogVisible = false;
             this.$parent.onRefresh();
         },
@@ -105,7 +105,7 @@ export default {
                     })
                     .catch((err) => {
                         let msg = err.data.metadata.message;
-                        this.$message.error(msgcon("提交失败 " + msg));
+                        msg.error("提交失败 " + msg);
                     });
             });
         },

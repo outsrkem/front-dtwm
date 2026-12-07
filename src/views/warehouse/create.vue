@@ -18,8 +18,9 @@
 </template>
 
 <script>
-import { msgcon } from "../../utils/message.js";
 import { CreateWarehouses } from "../../api/index.js";
+import { msg } from "../../utils/message.ts";
+
 export default {
     name: "CreateWarehouse",
     components: {},
@@ -52,7 +53,7 @@ export default {
         },
         submitSuccess() {
             this.data = { name: "", location: "" }; // 创建成功置空表单
-            this.$message.success(msgcon("创建仓库成功"));
+            msg.success("创建仓库成功");
             this.dialogVisible = false;
             this.$parent.onRefresh();
         },
@@ -68,7 +69,7 @@ export default {
                     })
                     .catch((err) => {
                         let msg = err.data.metadata.message;
-                        this.$message.error(msgcon("创建仓库失败 " + msg));
+                        msg.error("创建仓库失败 " + msg);
                     });
             });
         },

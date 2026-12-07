@@ -213,7 +213,7 @@ import { ElMessageBox } from "element-plus";
 import { Plus, Refresh, Search } from "@element-plus/icons-vue";
 import pagination from "../../components/pagination/pagination.vue";
 import { formatTime } from "../../utils/date.js";
-import { msgcon } from "../../utils/message.js";
+import { msg } from "../../utils/message.ts";
 
 export default {
     name: "StockForm",
@@ -531,12 +531,12 @@ export default {
                 if (!valid) return;
 
                 if (!this.localFormData.items || this.localFormData.items.length === 0) {
-                    this.$message.warning(msgcon("请至少添加一个物品"));
+                    msg.warning("请至少添加一个物品");
                     return;
                 }
 
                 if (this.localHistorySupplement && !this.historyTime) {
-                    this.$message.warning(msgcon("勾选补历史单必须选择出入库时间"));
+                    msg.warning("勾选补历史单必须选择出入库时间");
                     return;
                 }
 

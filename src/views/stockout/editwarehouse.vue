@@ -36,7 +36,7 @@
 import { withDelay, convertToLimitOffset } from "../../utils/common.js";
 import { GetOrderDetails, UpdateOrder, GetParticulars, SelectInventory, GetClassification, GetWarehouses, ListSuppliers } from "../../api/index.js";
 import StockForm from "../../components/stock/StockForm.vue";
-import { msgcon } from "../../utils/message.js";
+import { msg } from "../../utils/message.ts";
 import { formatTime } from "../../utils/date.js";
 
 export default {
@@ -199,7 +199,7 @@ export default {
                 })
                 .catch((err) => {
                     let msg = err.data?.metadata?.message || "未知错误";
-                    this.$message.error("加载详情数据失败：" + msg);
+                    msg.error("加载详情数据失败：" + msg);
                 });
         },
 
@@ -211,7 +211,7 @@ export default {
                 })
                 .catch((err) => {
                     console.error("加载分类数据失败:", err);
-                    this.$message.error(msgcon("加载分类数据失败"));
+                    msg.error("加载分类数据失败");
                 });
         },
 
@@ -223,7 +223,7 @@ export default {
                 })
                 .catch((err) => {
                     console.error("加载仓库数据失败:", err);
-                    this.$message.error(msgcon("加载仓库数据失败"));
+                    msg.error("加载仓库数据失败");
                 });
         },
 
@@ -235,7 +235,7 @@ export default {
                 })
                 .catch((err) => {
                     console.error("加载领用单位数据失败:", err);
-                    this.$message.error(msgcon("加载领用单位数据失败"));
+                    msg.error("加载领用单位数据失败");
                 });
         },
 
@@ -273,7 +273,7 @@ export default {
                 })
                 .catch((err) => {
                     console.error("加载库存物品数据失败:", err);
-                    this.$message.error(msgcon("加载库存物品数据失败"));
+                    msg.error("加载库存物品数据失败");
                 })
                 .finally(() => {
                     this.loading = false; // 无论成功失败，结束加载状态
@@ -314,7 +314,7 @@ export default {
         /** 添加选中的物品到列表 - 添加后刷新列表 */
         onAddItemTolist() {
             if (!this.selectedRows.length) {
-                this.$message.warning(msgcon("请选择物品"));
+                msg.warning("请选择物品");
                 return;
             }
 
@@ -348,14 +348,14 @@ export default {
             if (this.query.item.name) {
                 this.loadSelectInventory(this.pageSize, 1);
             } else {
-                this.$message.warning(msgcon("请输入检索条件"));
+                msg.warning("请输入检索条件");
             }
         },
 
         /** 验证基础表单 */
         async valiBasicForm() {
             if (!this.elFormInstance) {
-                this.$message.error(msgcon("表单实例未加载，请稍后重试"));
+                msg.error("表单实例未加载，请稍后重试");
                 console.error("valiBasicForm: elFormInstance 为 null");
                 return false;
             }
@@ -374,7 +374,7 @@ export default {
         async valiOutStockForm() {
             return new Promise((resolve) => {
                 if (!this.basic.items.length) {
-                    this.$message.warning(msgcon("请添加物品"));
+                    msg.warning("请添加物品");
                     resolve(false);
                     return;
                 }
@@ -382,14 +382,14 @@ export default {
                 // 验证数量是否为有效数字且不超过可用库存
                 for (const item of this.basic.items) {
                     if (!item.quantity || isNaN(Number(item.quantity)) || Number(item.quantity) <= 0) {
-                        this.$message.warning(`物品"${item.name}"的数量必须为正数`);
+                        msg.warning(`物品"${item.name}"的数量必须为正数`);
                         resolve(false);
                         return;
                     }
 
                     // 出库特有验证：检查是否超过可用库存
                     if (Number(item.quantity) > Number(item.available)) {
-                        this.$message.warning(`物品"${item.name}"的出库数量不能超过可用库存(${item.available})`);
+                        msg.warning(`物品"${item.name}"的出库数量不能超过可用库存(${item.available})`);
                         resolve(false);
                         return;
                     }
@@ -397,7 +397,7 @@ export default {
 
                 // 历史单验证：如果是历史单，必须选择历史时间
                 if (this.basic.history.supplement && !this.basic.history.operation_time) {
-                    this.$message.warning(msgcon("请选择历史单操作时间"));
+                    msg.warning("请选择历史单操作时间");
                     resolve(false);
                     return;
                 }
@@ -454,7 +454,7 @@ export default {
                 .catch((err) => {
                     console.error("更新出库单失败:", err);
                     let msg = err.data.metadata.message;
-                    this.$message.error(msgcon(msg));
+                    msg.error(msg);
                 })
                 .finally(() => {
                     this.basic.loading = false;
@@ -471,7 +471,7 @@ export default {
             this.loadGetClassification();
             this.loadGetWarehouses();
             this.loadListSuppliers();
-            this.$message.success(msgcon("数据已刷新"));
+            msg.success("数据已刷新");
         },
     },
 };

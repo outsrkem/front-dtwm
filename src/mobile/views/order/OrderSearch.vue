@@ -75,6 +75,7 @@ import { withDelay, convertToLimitOffset } from "../../../utils/common.js";
 import { SelectStockOrder } from "../../../api/index.js";
 import { Empty, Loading, Icon, Toast } from "vant";
 import QrCode from "jsqr"; // 引入jsqr库用于二维码解析
+import { msg } from "../../../utils/message.ts";
 
 export default {
     components: {
@@ -114,7 +115,7 @@ export default {
                 // 更新搜索结果
                 this.searchResult = items;
             } catch (err) {
-                this.$message.error("搜索失败，请重试");
+                msg.error("搜索失败，请重试");
                 console.error("Fetch search result error:", err);
             } finally {
                 // 关闭加载状态
@@ -126,7 +127,7 @@ export default {
         /** 触发搜索（精确搜索） */
         handleSearch() {
             if (!this.searchQuery.serial.trim()) {
-                this.$message.warning("请输入单据编号");
+                msg.warning("请输入单据编号");
                 return;
             }
             this.fetchSearchResult();
@@ -152,7 +153,7 @@ export default {
         async handleScan() {
             // 检查浏览器是否支持媒体设备
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                this.$message.error("当前浏览器不支持扫码功能，请更换浏览器");
+                msg.error("当前浏览器不支持扫码功能，请更换浏览器");
                 return;
             }
 
@@ -165,7 +166,7 @@ export default {
                 setTimeout(() => this.initScanner(), 300);
             } catch (err) {
                 console.error("扫码初始化失败:", err);
-                this.$message.error("扫码功能启动失败");
+                msg.error("扫码功能启动失败");
                 this.isScanning = false;
             }
         },
@@ -219,7 +220,7 @@ export default {
                 tick();
             } catch (err) {
                 console.error("扫描初始化失败:", err);
-                this.$message.error("无法访问摄像头，请检查权限设置");
+                msg.error("无法访问摄像头，请检查权限设置");
                 this.stopScan();
             }
         },

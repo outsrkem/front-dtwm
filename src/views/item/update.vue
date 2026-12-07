@@ -88,7 +88,7 @@
 
 <script>
 import { withDelay } from "../../utils/common.js";
-import { msgcon } from "../../utils/message.js";
+import { msg } from "../../utils/message.ts";
 import { UpdateItem } from "../../api/index.js";
 
 export default {
@@ -198,13 +198,13 @@ export default {
 
                 withDelay(() => UpdateItem({ id: this.item.id }, this.item))
                     .then(() => {
-                        this.$message.success(msgcon("更新成功"));
+                        msg.success("更新成功");
                         this.$globalBus.emit("onRefresh");
                         this.handleClose();
                     })
                     .catch((err) => {
                         const msg = err.data?.metadata?.message || "更新失败，请重试";
-                        this.$message.error(msgcon(msg));
+                        msg.error(msg);
                     })
                     .finally(() => {
                         this.loading = false;

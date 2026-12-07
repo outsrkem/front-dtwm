@@ -84,7 +84,7 @@
 
 <script>
 import { formatTime } from "../../../utils/date.js";
-import { msgcon } from "../../../utils/message.js";
+import { msg } from "../../../utils/message.ts";
 import mpagination from "../../components/pagination.vue";
 import { withDelay, convertToLimitOffset } from "../../../utils/common.js";
 import { SelectInventory, ItemOutWarehouse, GetClassification, GetWarehouses, ListSuppliers } from "../../../api/index.js";
@@ -222,7 +222,7 @@ export default {
         onSearch() {
             this.page = 1;
             if (this.query.serial != "") this.loadGetstockorder(this.pageSize, 1);
-            else this.$message.warning(msgcon("请输出检索条件"));
+            else msg.warning("请输出检索条件");
         },
         // 出库操作
         loadOutStock: function () {
@@ -241,7 +241,7 @@ export default {
                     this.result = true;
                 })
                 .catch((err) => {
-                    this.$message.warning(msgcon("创建失败" + err.data));
+                    msg.warning("创建失败" + err.data);
                 })
                 .finally(() => {
                     this.basic.loading = false;
@@ -260,7 +260,7 @@ export default {
             return new Promise((resolve) => {
                 // 检查是否添加了物品
                 if (this.basic.items.length === 0) {
-                    this.$message.warning(msgcon("请至少添加一个物品"));
+                    msg.warning("请至少添加一个物品");
                     resolve(false);
                     return;
                 }
@@ -270,7 +270,7 @@ export default {
                     const item = this.basic.items[i];
                     // 验证数量是否为空
                     if (item.quantity === undefined || item.quantity === null || item.quantity === "") {
-                        this.$message.warning(msgcon(`第${i + 1}个物品的出库数量不能为空`));
+                        msg.warning(`第${i + 1}个物品的出库数量不能为空`);
                         resolve(false);
                         return;
                     }
@@ -278,13 +278,13 @@ export default {
                     // 验证数量是否为有效数字
                     const quantity = Number(item.quantity);
                     if (isNaN(quantity) || quantity <= 0) {
-                        this.$message.warning(msgcon(`第${i + 1}个物品的出库数量必须是大于0的数字`));
+                        msg.warning(`第${i + 1}个物品的出库数量必须是大于0的数字`);
                         resolve(false);
                         return;
                     }
                     const available = Number(item.available);
                     if (quantity > available) {
-                        this.$message.warning(msgcon(`第${i + 1}个物品的出库数量超过现有库存`));
+                        msg.warning(`第${i + 1}个物品的出库数量超过现有库存`);
                         resolve(false);
                         return;
                     }
@@ -305,7 +305,7 @@ export default {
             this.$router.push({ name: "home" });
         },
         onRefreshBasicData() {
-            this.$message.success(msgcon("刷新数据"));
+            msg.success("刷新数据");
             this.loadGetstockorder();
             this.loadGetWarehouses();
             this.loadListSuppliers();

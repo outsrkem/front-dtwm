@@ -37,7 +37,7 @@
 import { withDelay, convertToLimitOffset } from "../../utils/common.js";
 import { SelectInventory, ItemOutWarehouse, GetClassification, GetWarehouses, ListSuppliers } from "../../api/index.js";
 import StockForm from "../../components/stock/StockForm.vue";
-import { msgcon } from "../../utils/message.js";
+import { msg } from "../../utils/message.ts";
 
 export default {
     name: "OutWarehouseContainer",
@@ -163,7 +163,7 @@ export default {
                 })
                 .catch((err) => {
                     console.error("加载分类数据失败:", err);
-                    this.$message.error(msgcon("加载分类数据失败"));
+                    msg.error("加载分类数据失败");
                 });
         },
 
@@ -174,7 +174,7 @@ export default {
                 })
                 .catch((err) => {
                     console.error("加载仓库数据失败:", err);
-                    this.$message.error(msgcon("加载仓库数据失败"));
+                    msg.error("加载仓库数据失败");
                 });
         },
 
@@ -185,7 +185,7 @@ export default {
                 })
                 .catch((err) => {
                     console.error("加载客户数据失败:", err);
-                    this.$message.error(msgcon("加载客户数据失败"));
+                    msg.error("加载客户数据失败");
                 });
         },
 
@@ -213,7 +213,7 @@ export default {
                 })
                 .catch((err) => {
                     console.error("加载库存物品数据失败:", err);
-                    this.$message.error(msgcon("加载库存物品数据失败"));
+                    msg.error("加载库存物品数据失败");
                 })
                 .finally(() => {
                     this.loading = false;
@@ -233,7 +233,7 @@ export default {
 
         onOpenAdditem() {
             if (!this.basic.warehouses) {
-                this.$message.warning(msgcon("请先选择出库仓库"));
+                msg.warning("请先选择出库仓库");
                 return;
             }
             this.query.item.name = "";
@@ -251,7 +251,7 @@ export default {
 
         onAddItemTolist() {
             if (!this.selectedRows.length) {
-                this.$message.warning(msgcon("请选择物品"));
+                msg.warning("请选择物品");
                 return;
             }
 
@@ -282,13 +282,13 @@ export default {
             if (this.query.item.name) {
                 this.loadSelectInventory(this.pageSize, 1);
             } else {
-                this.$message.warning(msgcon("请输入检索条件"));
+                msg.warning("请输入检索条件");
             }
         },
 
         async valiBasicForm() {
             if (!this.elFormInstance) {
-                this.$message.error(msgcon("表单实例未加载，请稍后重试"));
+                msg.error("表单实例未加载，请稍后重试");
                 console.error("valiBasicForm: elFormInstance 为 null");
                 return false;
             }
@@ -306,7 +306,7 @@ export default {
         async valiItemOutWarehouseForm() {
             return new Promise((resolve) => {
                 if (!this.basic.items.length) {
-                    this.$message.warning(msgcon("请添加物品"));
+                    msg.warning("请添加物品");
                     resolve(false);
                     return;
                 }
@@ -316,13 +316,13 @@ export default {
                     const quantity = Number(item.quantity);
 
                     if (isNaN(quantity) || quantity <= 0) {
-                        this.$message.warning(msgcon(`第${i + 1}个物品的出库数量必须是大于0的数字`));
+                        msg.warning(`第${i + 1}个物品的出库数量必须是大于0的数字`);
                         resolve(false);
                         return;
                     }
 
                     if (quantity > item.available) {
-                        this.$message.warning(msgcon(`第${i + 1}个物品的出库数量超过可用库存`));
+                        msg.warning(`第${i + 1}个物品的出库数量超过可用库存`);
                         resolve(false);
                         return;
                     }
@@ -368,7 +368,7 @@ export default {
                 .catch((err) => {
                     let msg = err.data?.metadata?.message || "";
                     console.error("创建出库单失败:", err);
-                    this.$message.error(msgcon("创建出库单失败" + msg));
+                    msg.error("创建出库单失败" + msg);
                 })
                 .finally(() => {
                     this.basic.loading = false;
@@ -383,7 +383,7 @@ export default {
             this.loadGetClassification();
             this.loadGetWarehouses();
             this.loadListSuppliers();
-            this.$message.success(msgcon("数据已刷新"));
+            msg.success("数据已刷新");
         },
     },
 };

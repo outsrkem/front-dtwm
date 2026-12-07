@@ -118,7 +118,7 @@ import MyTable from "../../components/MyTable/MyTable.vue";
 import { debounce } from "lodash-es";
 import dayjs from "dayjs";
 import { Refresh, Search } from "@element-plus/icons-vue";
-import { msgcon } from "../../utils/message.js";
+import { msg } from "../../utils/message.ts";
 import pagination from "../../components/pagination/pagination.vue";
 import { GetParticulars, GetWarehouses } from "../../api/index.js";
 import { withDelay, convertToLimitOffset } from "../../utils/common.js";
@@ -198,7 +198,7 @@ export default {
                 .catch((err) => {
                     let msg = err.data.metadata;
                     this.particularsdata = [];
-                    this.$message.warning(msgcon(msg));
+                    msg.warning(msg);
                 })
                 .finally(() => {
                     this.loading = false;
@@ -232,7 +232,7 @@ export default {
                     console.error("获取仓库信息失败:", err);
                     if (!this._isDestroyed) {
                         this.warehouses = [];
-                        this.$message.error("获取仓库列表失败，请稍后重试");
+                        msg.error("获取仓库列表失败，请稍后重试");
                     }
                 })
                 .finally(() => {

@@ -4,16 +4,11 @@
 
 <script>
 import { debounce } from "lodash-es";
-import { PositiveStock } from "../../../api/index.js";
-import { withDelay } from "../../../utils/common.js";
-import * as echarts from "echarts/core";
-import { ToolboxComponent, TooltipComponent, GridComponent, LegendComponent, BrushComponent, TitleComponent } from "echarts/components";
-import { BarChart } from "echarts/charts";
-import { CanvasRenderer } from "echarts/renderers";
-
-echarts.use([ToolboxComponent, TooltipComponent, GridComponent, LegendComponent, BrushComponent, TitleComponent, BarChart, CanvasRenderer]);
-
 import { Refresh } from "@element-plus/icons-vue";
+import echarts from "../../../utils/echarts.js";
+import { withDelay } from "../../../utils/common.js";
+import { PositiveStock } from "../../../api/index.js";
+
 export default {
     setup() {
         return {
@@ -143,42 +138,6 @@ export default {
 
                 const option = this.getChartOption([]);
                 this.myChart.setOption(option);
-
-                // 监听图表刷选事件
-                this.myChart.on("brushSelected", (params) => {
-                    if (this.isDestroyed) return;
-
-                    if (!params || !Array.isArray(params.batch) || params.batch.length === 0) {
-                        this.myChart.setOption({ title: { text: "" } });
-                        return;
-                    }
-
-                    const brushed = [];
-                    const brushComponent = params.batch[0];
-
-                    if (brushComponent && Array.isArray(brushComponent.selected)) {
-                        for (let sIdx = 0; sIdx < brushComponent.selected.length; sIdx++) {
-                            const selectedItem = brushComponent.selected[sIdx];
-                            if (selectedItem && selectedItem.dataIndex) {
-                                brushed.push(`[系列 ${sIdx}] ${selectedItem.dataIndex.join(", ")}`);
-                            }
-                        }
-                    }
-
-                    this.myChart.setOption({
-                        title: {
-                            backgroundColor: "#333",
-                            text: brushed.length > 0 ? `选中的数据索引: \n${brushed.join("\n")}` : "",
-                            bottom: 0,
-                            right: "10%",
-                            width: 100,
-                            textStyle: {
-                                fontSize: 12,
-                                color: "#fff",
-                            },
-                        },
-                    });
-                });
             } catch (error) {
                 console.error("图表初始化失败:", error);
                 this.myChart = null;
@@ -265,11 +224,12 @@ export default {
                 },
                 // 调整网格布局，增加底部空间
                 grid: {
-                    top: "22%", // 上
-                    left: "5%", // 下
-                    right: "14%", // 右边宽度
-                    bottom: "5%", // 增加底部空间容纳长标签
-                    containLabel: true,
+                    top: "22%",
+                    left: "5%",
+                    right: "14%",
+                    bottom: "5%",
+                    outerBoundsMode: "same",
+                    outerBoundsContain: "axisLabel",
                 },
                 series: [
                     {

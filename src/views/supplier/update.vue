@@ -75,8 +75,8 @@
 
 <script>
 import { withDelay } from "../../utils/common.js";
-import { msgcon } from "../../utils/message.js";
 import { UpdateSupplier } from "../../api/index.js";
+import { msg } from "../../utils/message.ts";
 
 export default {
     name: "UpdateSupplier",
@@ -198,14 +198,14 @@ export default {
                 // 调用更新API
                 withDelay(() => UpdateSupplier({ id: this.supplier.id }, this.supplier))
                     .then(() => {
-                        this.$message.success(msgcon("更新成功"));
+                        msg.success("更新成功");
                         this.$globalBus.emit("onRefresh"); // 触发列表刷新
                         this.handleClose(); // 关闭弹窗
                     })
                     .catch((err) => {
                         // 错误信息处理
                         const msg = err.data?.metadata?.message || err.message || "更新失败，请重试";
-                        this.$message.error(msgcon(msg));
+                        msg.error(msg);
                     })
                     .finally(() => {
                         this.loading = false;

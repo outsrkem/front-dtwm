@@ -79,7 +79,7 @@ import MyTable from "../../components/MyTable/MyTable.vue";
 import { Refresh } from "@element-plus/icons-vue";
 import pagination from "../../components/pagination/pagination.vue";
 import { formatTime } from "../../utils/date.js";
-import { msgcon } from "../../utils/message.js";
+import { msg } from "../../utils/message.ts";
 import { withDelay, convertToLimitOffset } from "../../utils/common.js";
 import { GetItems, UpItems, DownItems } from "../../api/index.js";
 import CreateItem from "./create.vue";
@@ -140,24 +140,24 @@ export default {
             const data = { ids: [id] };
             UpItems(data)
                 .then(() => {
-                    this.$message.success(msgcon("上架成功"));
+                    msg.success("上架成功");
                     this.onRefresh();
                 })
                 .catch((err) => {
                     let msg = err.data.metadata.message;
-                    this.$message.error(msgcon("上架失败" + msg));
+                    msg.error("上架失败" + msg);
                 });
         },
         LoadDownItems: function (id) {
             const data = { ids: [id] };
             DownItems(data)
                 .then(() => {
-                    this.$message.success(msgcon("下架成功"));
+                    msg.success("下架成功");
                     this.onRefresh();
                 })
                 .catch((err) => {
                     let msg = err.data.metadata.message;
-                    this.$message.error(msgcon("下架失败" + msg));
+                    msg.error("下架失败" + msg);
                 });
         },
         onRefresh() {

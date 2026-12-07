@@ -43,6 +43,8 @@ import { debounce } from "lodash-es";
 import StockIndex from "./charts/stock.vue";
 import ZeroStockSimple from "./charts/ZeroStockSimple.vue";
 import { Refresh } from "@element-plus/icons-vue";
+import { msg } from "../../utils/message.ts";
+
 export default {
     setup() {
         return {
@@ -103,7 +105,7 @@ export default {
                     console.error("获取仓库信息失败:", err);
                     if (!this.isDestroyed) {
                         this.warehouses = [];
-                        this.$message.error("获取仓库列表失败，请稍后重试");
+                        msg.error("获取仓库列表失败，请稍后重试");
                     }
                 })
                 .finally(() => {

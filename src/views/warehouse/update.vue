@@ -20,9 +20,10 @@
 </template>
 
 <script>
-import { msgcon } from "../../utils/message.js";
 import { GetWarehouseByID, UpdateWarehouse } from "../../api/index.js";
 import { withDelay } from "../../utils/common.js";
+import { msg } from "../../utils/message.ts";
+
 export default {
     name: "UpdateWarehouse",
     components: {},
@@ -58,7 +59,7 @@ export default {
         },
         submitSuccess() {
             this.warehouse = { name: "", location: "" };
-            this.$message.success(msgcon("更新仓库成功"));
+            msg.success("更新仓库成功");
             this.dialogVisible = false;
             this.$parent.onRefresh();
         },
@@ -71,7 +72,7 @@ export default {
                 })
                 .catch((err) => {
                     let msg = err.data.metadata.message;
-                    this.$message.error(msgcon("加载仓库失败 " + msg));
+                    msg.error("加载仓库失败 " + msg);
                 });
         },
         onSubmit() {
@@ -86,7 +87,7 @@ export default {
                     })
                     .catch((err) => {
                         let msg = err.data.metadata.message;
-                        this.$message.error(msgcon("更新仓库失败 " + msg));
+                        msg.error("更新仓库失败 " + msg);
                     })
                     .finally(() => {
                         this.loading = false;

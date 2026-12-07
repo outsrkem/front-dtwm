@@ -70,7 +70,7 @@
 import MyTable from "../../components/MyTable/MyTable.vue";
 import { Refresh, Search } from "@element-plus/icons-vue";
 import pagination from "../../components/pagination/pagination.vue";
-import { msgcon } from "../../utils/message.js";
+import { msg } from "../../utils/message.ts";
 import { formatTime } from "../../utils/date.js";
 import { SelectInventory, GetWarehouses } from "../../api/index.js";
 import { withDelay, convertToLimitOffset } from "../../utils/common.js";
@@ -162,7 +162,7 @@ export default {
         onSearch() {
             this.page = 1;
             if (this.query.serial != "") this.loadSelectInventory(this.pageSize, 1);
-            else this.$message.warning(msgcon("请输入检索条件"));
+            else msg.warning("请输入检索条件");
         },
     },
     created() {

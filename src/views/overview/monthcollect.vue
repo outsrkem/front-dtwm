@@ -72,7 +72,7 @@
 <script>
 import MyTable from "../../components/MyTable/MyTable.vue";
 import { debounce } from "lodash-es";
-import { msgcon } from "../../utils/message.js";
+import { msg } from "../../utils/message.ts";
 import { Refresh, Search, Download } from "@element-plus/icons-vue";
 import { withDelay, convertToLimitOffset } from "../../utils/common.js";
 import { GetStockSummary, GetWarehouses, GetItems } from "../../api/index.js";
@@ -167,7 +167,7 @@ export default {
                 })
                 .catch((err) => {
                     console.error("获取库存汇总失败:", err);
-                    this.$message.error("获取数据失败，请稍后重试");
+                    msg.error("获取数据失败，请稍后重试");
                 })
                 .finally(() => {
                     this.loading = false;
@@ -190,7 +190,7 @@ export default {
                 })
                 .catch((err) => {
                     console.error("获取仓库失败:", err);
-                    if (!this._isDestroyed) this.$message.error("获取仓库失败");
+                    if (!this._isDestroyed) msg.error("获取仓库失败");
                 })
                 .finally(() => {
                     if (!this._isDestroyed) this.loadingWarehouses = false;
@@ -224,7 +224,7 @@ export default {
                     console.error("获取物品失败:", err);
                     if (!this._isDestroyed) {
                         this.items = [];
-                        this.$message.error("获取物品失败");
+                        msg.error("获取物品失败");
                     }
                 })
                 .finally(() => {
@@ -267,13 +267,13 @@ export default {
         exportToCSV() {
             // 如果没有数据，直接提示
             if (!this.summary || this.summary.length === 0) {
-                this.$message.warning(msgcon("没有可导出的数据"));
+                msg.warning("没有可导出的数据");
                 return;
             }
 
             // 检查是否已选择月份
             if (!this.query.year || !this.query.month) {
-                this.$message.warning(msgcon("请选择月份"));
+                msg.warning("请选择月份");
                 return;
             }
 
@@ -319,10 +319,10 @@ export default {
                 // 5. 触发下载
                 this.downloadCSV(csvContent);
 
-                this.$message.success(msgcon("数据导出成功"));
+                msg.success("数据导出成功");
             } catch (error) {
                 console.error("导出CSV失败:", error);
-                this.$message.error(msgcon("导出失败，请稍后重试"));
+                msg.error("导出失败，请稍后重试");
             } finally {
                 this.exporting = false;
             }

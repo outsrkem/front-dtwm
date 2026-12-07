@@ -102,7 +102,7 @@
 
 <script>
 import { withDelay } from "../../utils/common.js";
-import { msgcon } from "../../utils/message.js";
+import { msg } from "../../utils/message.ts";
 import { CreateSupplier } from "../../api/index.js";
 
 export default {
@@ -194,7 +194,7 @@ export default {
 
                 withDelay(() => CreateSupplier(submitData)) // 传参改为单个supplier对象
                     .then(() => {
-                        this.$message.success(msgcon("供应商创建成功"));
+                        msg.success("供应商创建成功");
                         this.$globalBus.emit("onRefresh"); // 通知列表页刷新
 
                         // 连续创建：重置表单；否则关闭弹窗
@@ -208,7 +208,7 @@ export default {
                     .catch((err) => {
                         // 错误信息优化：兼容不同错误格式
                         const msg = err.data?.metadata?.message || err.message || "创建失败，请重试";
-                        this.$message.error(msgcon(msg));
+                        msg.error(msg);
                     })
                     .finally(() => {
                         this.loading = false;

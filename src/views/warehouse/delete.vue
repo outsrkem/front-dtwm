@@ -22,8 +22,9 @@
 
 <script>
 import { formatTime } from "../../utils/date.js";
-import { msgcon } from "../../utils/message.js";
 import { DeleteWarehouses } from "../../api/index.js";
+import { msg } from "../../utils/message.ts";
+
 export default {
     name: "DeleteWarehouse",
     components: {},
@@ -46,7 +47,7 @@ export default {
             this.dialogVisible = true;
         },
         submitSuccess() {
-            this.$message.success(msgcon("删除仓库成功"));
+            msg.success("删除仓库成功");
             this.dialogVisible = false;
             this.$parent.onRefresh();
         },
@@ -58,7 +59,7 @@ export default {
                 })
                 .catch((err) => {
                     let msg = err.data.metadata.message;
-                    this.$message.error(msgcon("删除仓库失败 " + msg));
+                    msg.error("删除仓库失败 " + msg);
                 });
         },
     },

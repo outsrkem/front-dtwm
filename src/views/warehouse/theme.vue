@@ -126,8 +126,9 @@
 <script>
 import { Refresh, Plus, Remove, Select, ArrowLeft } from "@element-plus/icons-vue";
 import { withDelay } from "../../utils/common.js";
-import { msgcon } from "../../utils/message.js";
 import { GetPrintTheme, UpdateTheme } from "../../api/index.js";
+import { msg } from "../../utils/message.ts";
+
 export default {
     name: "WarehousePrintTheme",
     components: {},
@@ -185,11 +186,11 @@ export default {
             const data = { in: this.formIn, out: this.formOut };
             withDelay(() => UpdateTheme(paths, data))
                 .then(() => {
-                    this.$message.success(msgcon("更新成功"));
+                    msg.success("更新成功");
                 })
                 .catch((err) => {
                     let msg = err.data?.metadata?.message || "更新失败";
-                    this.$message.error(msgcon(msg));
+                    msg.error(msg);
                 })
                 .finally(() => {
                     this.loading = false;

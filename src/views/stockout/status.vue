@@ -99,9 +99,11 @@
 </template>
 
 <script>
+import { ElMessageBox } from "element-plus";
 import { GetOrderDetails, GetParticulars, ReviewFlow } from "../../api/index.js";
 import { withDelay, convertToLimitOffset } from "../../utils/common.js";
 import { formatTime } from "../../utils/date.js";
+import { msg } from "../../utils/message.ts";
 
 // 操作配置映射
 const OPERATION_CONFIG = {
@@ -202,15 +204,15 @@ export default {
 
         // 确认操作
         confirmOperation(action, text) {
-            this.$confirm(`确定要${text}吗？`)
+            ElMessageBox.confirm(`确定要${text}吗？`)
                 .then(() => this.executeOperation(action))
-                .catch(() => this.$message.info("已取消操作"));
+                .catch(() => msg.info("已取消操作"));
         },
 
         // 执行操作
         async executeOperation(action) {
             if (!this.vdata?.order_id) {
-                this.$message.error("缺少订单信息");
+                msg.error("缺少订单信息");
                 return;
             }
 
@@ -229,11 +231,11 @@ export default {
                     }),
                 );
 
-                this.$message.success(OPERATION_CONFIG[action]?.successMsg || "操作成功");
+                msg.success(OPERATION_CONFIG[action]?.successMsg || "操作成功");
                 this.loadGetOrderDetails();
                 this.$globalBus.emit("onRefresh");
             } catch (err) {
-                this.$message.error(`操作失败：${err.data.metadata.message}`);
+                msg.error(`操作失败：${err.data.metadata.message}`);
             } finally {
                 this.loading = false;
             }

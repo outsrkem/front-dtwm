@@ -33,6 +33,7 @@
 <script>
 import { withDelay, convertToLimitOffset } from "../../../utils/common.js";
 import { SelectStockOrder } from "../../../api/index.js";
+import { msg } from "../../../utils/message.ts";
 
 export default {
     components: {},
@@ -60,7 +61,7 @@ export default {
             const params = convertToLimitOffset(this.pageParams.page, this.pageParams.pageSize);
 
             // 正确调用方式：直接传入请求的Promise结果
-            // const res = await withDelay(SelectStockOrder(params));
+            // const res = await withDelay(SelectStockOrder(params);
             withDelay(() =>
                 SelectStockOrder(params)
                     .then((res) => {
@@ -73,7 +74,7 @@ export default {
                         this.finished = isLastPage;
                     })
                     .catch((err) => {
-                        this.$message.error("单据列表加载失败，请重试");
+                        msg.error("单据列表加载失败，请重试");
                         console.error("Fetch order list error:", err);
                     })
                     .finally(() => {

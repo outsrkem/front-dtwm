@@ -13,32 +13,6 @@
                     </el-row>
                 </div>
             </template>
-            <!-- 表格：删除按钮关联loading状态 -->
-            <!-- <el-table :data="items" style="width: 100%" v-loading="loading">
-                <el-table-column prop="name" label="名称" show-overflow-tooltip />
-                <el-table-column prop="person" label="联系人" show-overflow-tooltip />
-                <el-table-column label="状态">
-                    <template #default="scope">
-                        <span class="status-dot" :class="scope.row.status === 1 ? 'usable' : 'unusable'" />
-                        <span v-if="scope.row.status === 1">启用</span>
-                        <span v-else>禁用</span>
-                    </template>
-                </el-table-column>
-                <el-table-column prop="remark" label="备注" show-overflow-tooltip />
-                <el-table-column prop="update_time" label="更新时间" width="180">
-                    <template #default="scope">{{ formatDate(scope.row.update_time) }}</template>
-                </el-table-column>
-                <el-table-column label="操作" min-width="120">
-                    <template #default="scope">
-                        <el-space>
-                            <el-button link type="primary" @click="onEditSupplier(scope.row)"> 编辑 </el-button>
-                            <el-button link type="danger" v-if="scope.row.status === 1" @click="onDisableSupplier(scope.row)"> 禁用 </el-button>
-                            <el-button link type="primary" v-if="scope.row.status === 0" @click="onEnableSupplier(scope.row)"> 启用 </el-button>
-                            <el-button link type="danger" @click="onDeleteSupplier(scope.row)"> 删除 </el-button>
-                        </el-space>
-                    </template>
-                </el-table-column>
-            </el-table> -->
             <MyTable :data="items" :columns="columns" v-loading="loading">
                 <template #status="{ row }">
                     <span class="status-dot" :class="row.status === 1 ? 'usable' : 'unusable'" />
@@ -68,11 +42,12 @@
 </template>
 
 <script>
+import { ElMessageBox } from "element-plus";
 import MyTable from "../../components/MyTable/MyTable.vue";
 import { Refresh } from "@element-plus/icons-vue";
 import pagination from "../../components/pagination/pagination.vue";
 import { formatTime } from "../../utils/date.js";
-import { msgcon } from "../../utils/message.js";
+import { msg } from "../../utils/message.ts";
 import { withDelay, convertToLimitOffset } from "../../utils/common.js";
 import { ListSuppliers, EnableSupplier, DisableSupplier, DeleteSupplier } from "../../api/index.js";
 import CreateSupplier from "./create.vue";
@@ -129,7 +104,7 @@ export default {
                 })
                 .catch((err) => {
                     const msg = err.data?.metadata?.message || "列表加载失败";
-                    this.$message.error(msgcon(msg));
+                    msg.error(msg);
                     this.items = [];
                     this.pageTotal = 0;
                 })
@@ -145,12 +120,12 @@ export default {
 
             EnableSupplier(paths)
                 .then(() => {
-                    this.$message.success(msgcon("启用成功"));
+                    msg.success("启用成功");
                     this.onRefresh();
                 })
                 .catch((err) => {
                     const msg = err.data?.metadata?.message || "启用失败";
-                    this.$message.error(msgcon(msg));
+                    msg.error(msg);
                 })
                 .finally(() => {
                     delete this.deleteLoading[id];
@@ -164,12 +139,12 @@ export default {
 
             DisableSupplier(paths)
                 .then(() => {
-                    this.$message.success(msgcon("禁用成功"));
+                    msg.success("禁用成功");
                     this.onRefresh();
                 })
                 .catch((err) => {
                     const msg = err.data?.metadata?.message || "禁用失败";
-                    this.$message.error(msgcon(msg));
+                    msg.error(msg);
                 })
                 .finally(() => {
                     delete this.deleteLoading[id];
@@ -179,7 +154,7 @@ export default {
         // 核心修改：用$confirm替换dialog，点击删除直接触发确认
         onDeleteSupplier(row) {
             // 1. 显示原生confirm确认框：自定义标题、内容和按钮
-            this.$confirm(`您确定要删除客户【${row.name}】吗？<br/>提示：删除后数据将无法恢复，请谨慎操作！`, "确认删除", {
+            ElMessageBox.confirm(`您确定要删除客户【${row.name}】吗？<br/>提示：删除后数据将无法恢复，请谨慎操作！`, "确认删除", {
                 confirmButtonText: "确认删除",
                 cancelButtonText: "取消",
                 type: "warning", // 警告类型：黄色图标
@@ -192,12 +167,12 @@ export default {
 
                 DeleteSupplier(paths)
                     .then(() => {
-                        this.$message.success(msgcon(`客户【${row.name}】删除成功`));
+                        msg.success(`客户【${row.name}】删除成功`);
                         this.onRefresh(); // 刷新列表
                     })
                     .catch((err) => {
                         const msg = err.data?.metadata?.message || "删除失败";
-                        this.$message.error(msgcon(msg));
+                        msg.error(msg);
                     })
                     .finally(() => {
                         delete this.deleteLoading[row.id]; // 恢复按钮状态
