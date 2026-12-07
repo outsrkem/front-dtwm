@@ -9,6 +9,7 @@ import { VantResolver } from "unplugin-vue-components/resolvers";
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, process.cwd(), "");
     const API_Endpoint = env.VITE_API_Endpoint;
+    const APP_Version = process.env.APP_VERSION || "0.0.0";
 
     return {
         base: "/dtwm/",
@@ -20,7 +21,17 @@ export default defineConfig(({ mode }) => {
             Components({
                 resolvers: [ElementPlusResolver(), VantResolver()],
             }),
+            {
+                name: "inject-version",
+                transformIndexHtml(html) {
+                    return html.replace(/%APP_VERSION%/g, APP_Version);
+                },
+            },
         ],
+
+        define: {
+            __APP_VERSION__: JSON.stringify(APP_Version),
+        },
 
         server: {
             host: "0.0.0.0",

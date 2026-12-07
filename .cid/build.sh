@@ -13,6 +13,7 @@ docker run --rm --net=host \
   -v "${SRC_DIR}/node_modules:/app/node_modules" \
   -v /tmp/npm_cache:/root/.npm \
   -w /app \
+  -e APP_VERSION="${version}" \
   ${NODE_IMG} \
   sh -c "npm config set registry https://mirrors.huaweicloud.com/repository/npm/ &&\
   npm install --verbose --progress --no-audit --no-fund &&\
