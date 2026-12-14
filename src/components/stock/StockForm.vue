@@ -50,7 +50,9 @@
                             v-model="historyTime"
                             type="datetime"
                             placeholder="选择出入库时间"
-                            value-format="YYYY-MM-DDTHH:mm:ss.SSSZ" />
+                            value-format="YYYY-MM-DDTHH:mm:ss.SSSZ"
+                            :default-time="defaultTime"
+                            @focus="updateDefaultTime" />
                     </el-space>
                 </el-form-item>
             </el-form>
@@ -211,6 +213,7 @@
 <script>
 import { ElMessageBox } from "element-plus";
 import { Plus, Refresh, Search } from "@element-plus/icons-vue";
+import dayjs from "dayjs";
 import pagination from "../../components/pagination/pagination.vue";
 import { formatTime } from "../../utils/date.js";
 import { msg } from "../../utils/message.ts";
@@ -219,19 +222,9 @@ export default {
     name: "StockForm",
     components: { pagination },
     props: {
-        result: {
-            type: Boolean,
-            default: false,
-        },
-        direction: {
-            type: String,
-            required: true,
-            validator: (val) => ["in", "out"].includes(val),
-        },
-        title: {
-            type: String,
-            required: true,
-        },
+        result: { type: Boolean, default: false },
+        direction: { type: String, required: true, validator: (val) => ["in", "out"].includes(val) },
+        title: { type: String, required: true },
         labels: {
             type: Object,
             default: () => ({
@@ -261,39 +254,14 @@ export default {
                 successTitle: "创建成功",
             }),
         },
-        isDesktop: {
-            type: Boolean,
-            default: true,
-        },
-        classifications: {
-            type: Array,
-            default: () => [],
-        },
-        warehouses: {
-            type: Array,
-            default: () => [],
-        },
-        suppliers: {
-            type: Array,
-            default: () => [],
-        },
-        items: {
-            type: Array,
-            default: () => [],
-        },
-        pageTotal: {
-            type: Number,
-            default: 0,
-        },
-        pageSize: {
-            type: Number,
-            default: 10,
-        },
-        currentPage: {
-            type: Number,
-            default: 1,
-        },
-        // 使用 v-model 方式接收 formData
+        isDesktop: { type: Boolean, default: true },
+        classifications: { type: Array, default: () => [] },
+        warehouses: { type: Array, default: () => [] },
+        suppliers: { type: Array, default: () => [] },
+        items: { type: Array, default: () => [] },
+        pageTotal: { type: Number, default: 0 },
+        pageSize: { type: Number, default: 10 },
+        currentPage: { type: Number, default: 1 },
         modelValue: {
             type: Object,
             default: () => ({
@@ -304,31 +272,12 @@ export default {
                 items: [],
                 remark: "",
                 isHistory: false,
-                history: {
-                    supplement: false,
-                    operation_time: null,
-                },
+                history: { supplement: false, operation_time: null },
             }),
         },
-        loading: {
-            type: Boolean,
-            default: false,
-        },
-        // 使用 v-model 方式接收 selectItem
-        selectItemValue: {
-            type: Object,
-            default: () => ({
-                dialogVisible: false,
-                loading: true,
-            }),
-        },
-        // 使用 v-model 方式接收 query
-        queryValue: {
-            type: Object,
-            default: () => ({
-                item: { name: "" },
-            }),
-        },
+        loading: { type: Boolean, default: false },
+        selectItemValue: { type: Object, default: () => ({ dialogVisible: false, loading: true }) },
+        queryValue: { type: Object, default: () => ({ item: { name: "" } }) },
         rules: {
             type: Object,
             default: () => ({
@@ -337,14 +286,8 @@ export default {
                 supplier: [{ required: true, message: "必选", trigger: "change" }],
             }),
         },
-        formRef: {
-            type: String,
-            default: "stockForm",
-        },
-        selectedItemIds: {
-            type: Array,
-            default: () => [],
-        },
+        formRef: { type: String, default: "stockForm" },
+        selectedItemIds: { type: Array, default: () => [] },
     },
     emits: [
         "submit",
@@ -368,10 +311,14 @@ export default {
         return {
             historyTime: this.modelValue.history?.operation_time || null,
             localHistorySupplement: this.modelValue?.history?.supplement || false,
+            // 用于控制面板中选中日期时默认显示的时分秒（初始为当前时间）
+            defaultTime: (() => {
+                const now = new Date();
+                return new Date(2000, 1, 1, now.getHours(), now.getMinutes(), now.getSeconds());
+            })(),
         };
     },
     computed: {
-        // 使用 computed 的 getter/setter 实现双向绑定
         localFormData: {
             get() {
                 return this.modelValue;
@@ -404,50 +351,43 @@ export default {
         "modelValue.history.supplement": {
             handler(newVal) {
                 this.localHistorySupplement = newVal;
-                this.historyTime = this.modelValue.history?.operation_time;
+                this.historyTime = this.modelValue.history?.operation_time || null;
             },
             immediate: true,
         },
-        historyTime(newVal, oldVal) {
+        historyTime(newVal) {
+            if (!this.localHistorySupplement) return;
+
+            // 1. 清空逻辑
             if (!newVal) {
-                // 通过 computed setter 更新
-                const newData = {
+                this.localFormData = {
                     ...this.localFormData,
                     history: {
                         ...this.localFormData.history,
                         operation_time: null,
                     },
                 };
-                this.localFormData = newData;
                 return;
             }
-            if (!this.localHistorySupplement) return;
-            if (newVal === oldVal) return;
 
-            const date = new Date(newVal);
-            if (date.getHours() === 0 && date.getMinutes() === 0 && date.getSeconds() === 0) {
-                const now = new Date();
-                date.setHours(now.getHours());
-                date.setMinutes(now.getMinutes());
-                date.setSeconds(now.getSeconds());
-                this.historyTime = date.toISOString();
+            // 2. 统一格式化
+            const formattedTime = dayjs(newVal).format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+
+            // 3. 同步更新到父组件数据
+            if (this.localFormData.history?.operation_time !== formattedTime) {
+                this.localFormData = {
+                    ...this.localFormData,
+                    history: {
+                        ...this.localFormData.history,
+                        operation_time: formattedTime,
+                    },
+                };
             }
-
-            // 通过 computed setter 更新
-            const newData = {
-                ...this.localFormData,
-                history: {
-                    ...this.localFormData.history,
-                    operation_time: this.historyTime,
-                },
-            };
-            this.localFormData = newData;
         },
     },
     mounted() {
-        // 确保 formData 和 history 属性存在
         if (!this.modelValue || !this.modelValue.history) {
-            const defaultData = {
+            this.localFormData = {
                 loading: false,
                 classification: "",
                 warehouses: "",
@@ -455,19 +395,18 @@ export default {
                 items: [],
                 remark: "",
                 isHistory: false,
-                history: {
-                    supplement: false,
-                    operation_time: null,
-                },
+                history: { supplement: false, operation_time: null },
             };
-            this.localFormData = defaultData;
         }
-        console.log("=====", this.modelValue.history);
-        const a = this.modelValue.history;
-        this.historyTime = a?.operation_time;
+        this.historyTime = this.modelValue.history?.operation_time || null;
         this.$emit("formInstance", this.$refs.formRef);
     },
     methods: {
+        // 每次聚焦输入框时，更新默认时间为最新当前时间
+        updateDefaultTime() {
+            const now = new Date();
+            this.defaultTime = new Date(2000, 1, 1, now.getHours(), now.getMinutes(), now.getSeconds());
+        },
         formatDate(time) {
             return formatTime(time).format("YYYY-MM-DD HH:mm:ss");
         },
@@ -478,29 +417,18 @@ export default {
             this.localHistorySupplement = checked;
             this.$emit("update:historySupplement", checked);
 
-            // 通过 computed setter 更新
-            const newData = {
+            if (!checked) {
+                this.historyTime = null;
+            }
+
+            this.localFormData = {
                 ...this.localFormData,
                 isHistory: checked,
                 history: {
                     ...this.localFormData.history,
                     supplement: checked,
-                    operation_time: checked ? this.historyTime : null,
                 },
             };
-            this.localFormData = newData;
-
-            if (!checked) {
-                this.historyTime = null;
-                const resetData = {
-                    ...this.localFormData,
-                    history: {
-                        ...this.localFormData.history,
-                        operation_time: null,
-                    },
-                };
-                this.localFormData = resetData;
-            }
 
             if (this.$refs.formRef) {
                 this.$refs.formRef.clearValidate();
@@ -510,14 +438,9 @@ export default {
             const value = this.localFormData.items[index].quantity;
             if (value) {
                 const formatted = parseFloat(value.toString().match(/^\d*(\.?\d{0,4})/g)[0] || 0);
-                // 通过 computed setter 更新
                 const newItems = [...this.localFormData.items];
                 newItems[index].quantity = formatted;
-                const newData = {
-                    ...this.localFormData,
-                    items: newItems,
-                };
-                this.localFormData = newData;
+                this.localFormData = { ...this.localFormData, items: newItems };
             }
         },
         isCrossDay(historyTime) {
@@ -563,15 +486,9 @@ export default {
                     supplement: this.localFormData?.history?.supplement || false,
                     operation_time: this.historyTime || null,
                 },
-                warehouse: {
-                    id: this.localFormData.warehouses,
-                },
-                classification: {
-                    id: this.localFormData.classification,
-                },
-                supplier: {
-                    id: this.localFormData.supplier,
-                },
+                warehouse: { id: this.localFormData.warehouses },
+                classification: { id: this.localFormData.classification },
+                supplier: { id: this.localFormData.supplier },
                 item: this.localFormData.items.map((item) => ({
                     id: item.id,
                     quantity: item.quantity || 0,
@@ -585,7 +502,6 @@ export default {
 </script>
 
 <style scoped>
-/* 样式保持不变 */
 .form-inline .el-input {
     --el-input-width: 330px;
 }
